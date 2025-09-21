@@ -36,13 +36,10 @@ public class ReservationImplementation implements ReservationService {
 
     @Override
     public ReservationDTO reserveSlot(ReservationDTO reservationDTO) {
-        // Validate business rules
         validateReservationBusinessRules(reservationDTO);
 
-        // Check for duplicate reservations (same vehicle, overlapping time)
         validateNoDuplicateReservation(reservationDTO);
 
-        // Find and assign available slot
         Integer availableSlot = findAvailableSlot(reservationDTO.getFloorId(),
                 reservationDTO.getVehicleType(),
                 reservationDTO.getStartTime(),
@@ -54,16 +51,12 @@ public class ReservationImplementation implements ReservationService {
                     " for the requested time period");
         }
 
-        // Set the auto-assigned slot number
         reservationDTO.setSlotNumber(availableSlot);
 
-        // Convert DTO to Entity
         Reservation reservation = reservationMapper.toEntity(reservationDTO);
 
-        // Calculate cost
         reservation.calculateCost();
 
-        // Save reservation
         Reservation savedReservation = reservationRepository.save(reservation);
 
         return reservationMapper.toDTO(savedReservation);
@@ -92,7 +85,7 @@ public class ReservationImplementation implements ReservationService {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Reservation not found with ID: " + id));
 
-        // Check if reservation can be cancelled (e.g., not in the past)
+        
         if (reservation.getStartTime().isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Cannot cancel a reservation that has already started");
         }
@@ -103,24 +96,24 @@ public class ReservationImplementation implements ReservationService {
     @Override
     public List<Integer> getAvailableSlots(Long floorId, Integer vehicleType,
             LocalDateTime startTime, LocalDateTime endTime) {
-        // Convert integer to VehicleType enum
+        
         VehicleType vType = VehicleType.fromWheels(vehicleType);
         return getAvailableSlots(floorId, vType, startTime, endTime);
     }
 
     public List<Integer> getAvailableSlots(Long floorId, VehicleType vehicleType,
             LocalDateTime startTime, LocalDateTime endTime) {
-        // Validate floor exists
+        
         Floor floor = floorRepository.findById(floorId)
                 .orElseThrow(() -> new FloorNotFoundException("Floor not found with ID: " + floorId));
 
-        // Get total slots based on vehicle type
+       
         int totalSlots = (vehicleType == VehicleType.TWO_WHEELER) ? floor.getTwoWheeler() : floor.getFourWheeler();
 
-        // Get occupied slots for the time period
+        
         List<Integer> occupiedSlots = reservationRepository.findOccupiedSlots(floorId, startTime, endTime);
 
-        // Calculate available slots
+        
         List<Integer> allSlots = IntStream.rangeClosed(1, totalSlots)
                 .boxed()
                 .collect(Collectors.toList());
@@ -172,28 +165,28 @@ public class ReservationImplementation implements ReservationService {
         LocalDateTime startTime = reservationDTO.getStartTime();
         LocalDateTime endTime = reservationDTO.getEndTime();
 
-        // Start time must be before end time
+       
         if (!startTime.isBefore(endTime)) {
             throw new RuntimeException("Start time must be before end time");
         }
 
-        // Start time should not be in the past
+       
         if (startTime.isBefore(LocalDateTime.now())) {
             throw new RuntimeException("Start time cannot be in the past");
         }
 
-        // Reservation duration cannot exceed 24 hours
+       
         long hours = java.time.Duration.between(startTime, endTime).toHours();
         if (hours > 24) {
             throw new RuntimeException("Reservation duration cannot exceed 24 hours");
         }
 
-        // Validate floor exists
+       
         Floor floor = floorRepository.findById(reservationDTO.getFloorId())
                 .orElseThrow(
                         () -> new FloorNotFoundException("Floor not found with ID: " + reservationDTO.getFloorId()));
 
-        // Validate slot number based on vehicle type
+       
         int maxSlots = (reservationDTO.getVehicleType() == VehicleType.TWO_WHEELER) ? floor.getTwoWheeler()
                 : floor.getFourWheeler();
 
@@ -208,7 +201,7 @@ public class ReservationImplementation implements ReservationService {
         LocalDateTime startTime = reservationDTO.getStartTime();
         LocalDateTime endTime = reservationDTO.getEndTime();
 
-        // Check for exact duplicate reservations (same vehicle, same time)
+        
         List<Reservation> exactDuplicates = reservationRepository.findExactDuplicateReservations(
                 vehicleNumber, startTime, endTime);
 
@@ -219,7 +212,7 @@ public class ReservationImplementation implements ReservationService {
                             startTime + " to " + endTime);
         }
 
-        // Check for overlapping reservations (same vehicle, overlapping time)
+       
         List<Reservation> overlappingReservations = reservationRepository.findOverlappingReservationsByVehicle(
                 vehicleNumber, startTime, endTime);
 

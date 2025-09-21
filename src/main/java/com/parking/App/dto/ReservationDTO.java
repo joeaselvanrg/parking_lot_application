@@ -41,10 +41,9 @@ public class ReservationDTO {
     @DecimalMin(value = "0.0", message = "Cost must be non-negative")
     private Double cost;
 
-    // Auto-assigned, no need to send in request
     private Integer slotNumber;
 
-    // Additional fields for response
-    private Integer floorNo; // For display purposes
-    private Long durationInHours; // Calculated duration
+  
+    private Integer floorNo; 
+    private Long durationInHours; 
 }

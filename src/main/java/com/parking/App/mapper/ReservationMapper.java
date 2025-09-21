@@ -21,7 +21,7 @@ public class ReservationMapper {
     public Reservation toEntity(ReservationDTO dto) {
         Reservation reservation = modelMapper.map(dto, Reservation.class);
 
-        // Set the Floor entity from floorId
+        
         if (dto.getFloorId() != null) {
             Floor floor = floorRepository.findById(dto.getFloorId())
                     .orElseThrow(() -> new RuntimeException("Floor not found with ID: " + dto.getFloorId()));
@@ -34,13 +34,13 @@ public class ReservationMapper {
     public ReservationDTO toDTO(Reservation entity) {
         ReservationDTO dto = modelMapper.map(entity, ReservationDTO.class);
 
-        // Set floorId and floorNo from Floor entity
+        
         if (entity.getFloor() != null) {
             dto.setFloorId(entity.getFloor().getId());
             dto.setFloorNo(entity.getFloor().getFloorNo());
         }
 
-        // Set calculated duration
+        
         dto.setDurationInHours(entity.getDurationInHours());
 
         return dto;
