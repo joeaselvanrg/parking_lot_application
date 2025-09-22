@@ -31,9 +31,7 @@ public class ReservationController {
     @Autowired
     private ReservationService reservationService;
 
-    /**
-     * POST /reserve – Reserve a slot for a given time range
-     */
+ 
     @PostMapping("/reserve")
     public ResponseEntity<?> reserveSlot(@Valid @RequestBody ReservationDTO reservationDTO) {
         try {
@@ -44,9 +42,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /availability – List available slots for a given time range
-     */
+ 
     @GetMapping("/availability")
     public ResponseEntity<?> getAvailableSlots(
             @RequestParam @NotNull Long floorId,
@@ -62,9 +58,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /reservations/{id} – Fetch reservation details
-     */
+  
     @GetMapping("/reservations/{id}")
     public ResponseEntity<?> getReservationById(@PathVariable Long id) {
         try {
@@ -75,9 +69,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * DELETE /reservations/{id} – Cancel a reservation
-     */
+ 
     @DeleteMapping("/reservations/{id}")
     public ResponseEntity<String> cancelReservation(@PathVariable Long id) {
         try {
@@ -88,9 +80,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /reservations – Get all reservations
-     */
+   
     @GetMapping("/reservations")
     public ResponseEntity<?> getAllReservations() {
         try {
@@ -101,10 +91,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /reservations/vehicle/{vehicleNumber} – Get reservations by vehicle
-     * number
-     */
+  
     @GetMapping("/reservations/vehicle/{vehicleNumber}")
     public ResponseEntity<?> getReservationsByVehicleNumber(@PathVariable String vehicleNumber) {
         try {
@@ -115,9 +102,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /reservations/customer/{customerName} – Get reservations by customer name
-     */
+   
     @GetMapping("/reservations/customer/{customerName}")
     public ResponseEntity<?> getReservationsByCustomerName(@PathVariable String customerName) {
         try {
@@ -128,9 +113,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /reservations/phone/{phoneNumber} – Get reservations by phone number
-     */
+  
     @GetMapping("/reservations/phone/{phoneNumber}")
     public ResponseEntity<?> getReservationsByPhoneNumber(@PathVariable String phoneNumber) {
         try {
@@ -141,9 +124,7 @@ public class ReservationController {
         }
     }
 
-    /**
-     * GET /slots/check-availability – Check if a specific slot is available
-     */
+    
     @GetMapping("/slots/check-availability")
     public ResponseEntity<Boolean> checkSlotAvailability(
             @RequestParam @NotNull Long floorId,
